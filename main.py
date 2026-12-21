@@ -4,15 +4,24 @@ import os
 from pathlib import Path
 
 ENTRY = (
-    "Got it. My advice: BUY THE GOOD DUCT TAPE, not the dollar store kind. "
-    "It will outlive us both. Love, Dad."
+    "Got it. Two rules: NEVER pay full price, and never trust a bargain "
+    "that comes with a free hat. Love, Dad."
 )
 LIMIT = 160
 
 
+def validate(entry: str) -> None:
+    assert entry == entry.strip(), "entry must not have leading or trailing whitespace"
+    assert "\n" not in entry, "entry must be one line"
+    assert len(entry) <= LIMIT, f"entry is {len(entry)} characters, limit is {LIMIT}"
+    assert entry.isascii(), "entry must be plain ASCII text"
+    assert not any(token in entry.lower() for token in ("http://", "https://", "www.")), (
+        "entry must not contain links"
+    )
+
+
 def main() -> None:
-    assert len(ENTRY) <= LIMIT, f"entry is {len(ENTRY)} characters, limit is {LIMIT}"
-    assert "\n" not in ENTRY, "entry must be one line"
+    validate(ENTRY)
 
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
     out_dir.mkdir(parents=True, exist_ok=True)
